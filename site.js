@@ -54,20 +54,3 @@ on('#download',async()=>{
  }catch{state.textContent='下载未完成。请用电脑上的 Edge 或 Chrome 打开本站，检查网络后重试。';label.textContent='重新下载'}
  finally{bar.hidden=true;btn.disabled=false}
 })
-const form=$('form')
-let ticket
-form.oninput=()=>{ticket=null;$('#msg').textContent=''}
-form.onsubmit=async e=>{
- e.preventDefault()
- const msg=$('#msg'),btn=form.querySelector('button')
- const data=Object.fromEntries(new FormData(form))
- if(data.body.trim().length<2){msg.textContent='请写下至少两个字。';return}
- btn.disabled=true;msg.textContent='正在提交…'
- try{
-  ticket=ticket||crypto.randomUUID()
-   const resp=await fetch(root+'api/feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,ticket}),signal:AbortSignal.timeout(20000)})
-  if(!resp.ok||!(await resp.json()).ok)throw Error()
-  form.reset();ticket=null;msg.textContent='反馈已送达制作组。感谢参与实验。'
- }catch{msg.textContent='暂时无法提交，你的文字已保留。请稍后重试。'}
- finally{btn.disabled=false}
-}
